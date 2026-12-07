@@ -5,7 +5,7 @@ This is the AINA TERMINAL retrofit build. The existing splash screen uses the su
 ## Netlify setup
 
 1. Configure the Netlify project to publish this directory and deploy the repository root.
-2. In **Project configuration → Environment variables**, add `TENDER_ADMIN_PASSWORD` and `TENDER_ADMIN_SECRET`. Mark both secret and include the Functions scope. Use a strong password and a separate random secret of at least 32 characters.
+2. In **Project configuration �� Environment variables**, add `TENDER_ADMIN_PASSWORD` and `TENDER_ADMIN_SECRET`. Mark both secret and include the Functions scope. Use a strong password and a separate random secret of at least 32 characters.
 3. Deploy after setting both values. The environment values are read by the server function; they are not embedded in browser code.
 4. Open `/admin` and sign in. The `Import X-post archive` action copies the bundled X records into persistent Netlify Blobs without replacing existing records.
 
@@ -23,4 +23,5 @@ The site stays public and visitors do not need accounts. Draft records and their
 
 - The upload endpoint accepts one image or video per upload, up to 4 MB. Upload additional media by editing the record again.
 - The admin password and signing secret must be configured in Netlify before the admin API can be used.
-- The original GitHub repository did not appear in the connected GitHub account during this session, so this build has not been pushed or deployed.
+- The build is committed to `raichir184-hash/AINA-Web-Terminal`. The existing Netlify site still needs its Git provider connection switched to this repository before it can deploy automatically.
+
