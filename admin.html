@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090907">
+  <meta name="robots" content="noindex,nofollow">
+  <title>ADMIN // EGANIS TECH LIBRARY</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body{min-height:100vh;background:#090907;color:#f3eee2}.admin-shell{max-width:1100px;margin:auto;padding:24px clamp(16px,4vw,48px) 64px}.admin-head{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid #66552a;padding:12px 0 20px;margin-bottom:28px}.admin-head a{color:#ffdc76;text-decoration:none;letter-spacing:.13em}.admin-title{font-size:clamp(24px,4vw,38px);letter-spacing:.08em;margin:0}.admin-title em{color:#edc75f;font-style:normal}.admin-panel{border:1px solid #66552a;background:#11110f;padding:clamp(16px,3vw,28px);margin:18px 0;box-shadow:0 10px 35px #0008}.admin-panel h2{font-size:18px;color:#ffdc76;letter-spacing:.12em;margin-top:0}.admin-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.admin-form label{display:grid;gap:7px;font-size:12px;letter-spacing:.08em;color:#c8bc9a}.admin-form .wide{grid-column:1/-1}.admin-form input,.admin-form textarea,.admin-form select{box-sizing:border-box;width:100%;background:#090907;color:#f3eee2;border:1px solid #544a31;padding:12px;font:inherit;letter-spacing:normal}.admin-form textarea{min-height:100px;resize:vertical}.admin-form textarea.prompt{min-height:260px;font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.55}.admin-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.admin-button{border:1px solid #d3ad48;background:#edc75f;color:#100f0b;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer}.admin-button.secondary{background:transparent;color:#ffdc76}.admin-button:disabled{opacity:.5;cursor:wait}.admin-list{display:grid;gap:10px}.admin-row{display:flex;justify-content:space-between;align-items:center;gap:16px;border:1px solid #383427;padding:14px;background:#0c0c0a}.admin-row h3{font-size:15px;margin:0 0 5px}.admin-row p{font-size:12px;color:#b8ad91;margin:0}.admin-badge{color:#edc75f;font-size:11px;letter-spacing:.08em}.admin-message{min-height:1.5em;color:#ffdc76;font-size:13px}.admin-preview{display:flex;gap:10px;flex-wrap:wrap}.admin-preview img,.admin-preview video{max-width:min(100%,320px);max-height:200px;border:1px solid #66552a;object-fit:contain}.admin-help{color:#b8ad91;font-size:12px;line-height:1.7}.login-box{max-width:440px;margin:10vh auto}.hidden{display:none!important}@media(max-width:650px){.admin-form{grid-template-columns:1fr}.admin-form .wide{grid-column:auto}.admin-row{align-items:flex-start;flex-direction:column}.admin-head{align-items:flex-start;flex-direction:column}}
+  </style>
+</head>
+<body>
+<main class="admin-shell">
+  <header class="admin-head"><a href="/">AINA TERMINAL // EGANIS TECH LIBRARY</a><h1 class="admin-title">ADMIN <em>CONSOLE</em></h1></header>
+  <section id="login" class="admin-panel login-box"><h2>ADMIN ACCESS</h2><form id="login-form" class="admin-form"><label class="wide">管理者パスワード<input id="password" type="password" autocomplete="current-password" required></label><div class="wide admin-actions"><button class="admin-button" type="submit">ログイン</button></div></form><p id="login-message" class="admin-message" role="status"></p><p class="admin-help">管理者パスワードはNetlifyの環境変数で設定します。閲覧者用ログインはありません。</p></section>
+  <section id="dashboard" class="hidden">
+    <section class="admin-panel"><h2 id="form-heading">NEW TENDER</h2><form id="tender-form" class="admin-form">
+      <label>固有ID / URL末尾<input id="id" pattern="[a-z0-9-]{3,80}" placeholder="perspective-link" required></label>
+      <label>タイトル<input id="name" maxlength="120" required></label>
+      <label>カテゴリー<select id="category"><option value="A">TECH A / CASUAL</option><option value="B">TECH B / PRO</option><option value="C">TECH C / MOTION</option></select></label>
+      <label>状態<select id="status"><option value="draft">下書き</option><option value="published">公開</option></select></label>
+      <label class="wide">説明<input id="description" maxlength="500"></label>
+      <label class="wide">タグ（カンマ区切り）<input id="tags" placeholder="構図, 漫画, 画像"></label>
+      <label class="wide">正式プロンプト<textarea id="prompt" class="prompt" required></textarea></label>
+      <label class="wide">X投稿URL / 参考元<input id="source" type="url" placeholder="https://x.com/..."></label>
+      <label class="wide">比較画像またはプレビュー動画（JPEG / PNG / WebP / GIF / AVIF / MP4 / WebM、1ファイル4MBまで）<input id="media" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,video/mp4,video/webm"></label>
+      <div class="wide"><div id="media-preview" class="admin-preview"></div><p class="admin-help">既存素材は消さず、アップロードした素材をテンダーに追加します。プロンプトの修正時にはバージョン履歴を記録します。</p></div>
+      <div class="wide admin-actions"><button id="save" class="admin-button" type="submit">下書きを保存</button><button id="new" class="admin-button secondary" type="button">新規作成</button><button id="logout" class="admin-button secondary" type="button">ログアウト</button></div>
+    </form><p id="admin-message" class="admin-message" role="status"></p></section>
+    <section class="admin-panel"><h2>REGISTERED TENDERS</h2><div id="admin-list" class="admin-list"></div></section>
+  </section>
+</main>
+<script src="x-items.js"></script><script src="admin.js"></script>
+</body>
+</html>

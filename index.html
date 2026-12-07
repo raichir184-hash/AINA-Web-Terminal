@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090907">
+  <meta name="description" content="EGANISの無料テンダーと制作技術を集めたライブラリー。検索、比較、プロンプトのコピーができます。">
+  <meta property="og:title" content="AINA TERMINAL // EGANIS TECH LIBRARY">
+  <meta property="og:description" content="EGANIS TECH LIBRARY — 無料テンダーと制作技術のアーカイブ">
+  <meta property="og:type" content="website">
+  <title>AINA TERMINAL // EGANIS TECH LIBRARY</title>
+  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="library-extra.css">
+</head>
+<body>
+  <section class="splash" id="splash" aria-label="AINA TERMINAL">
+    <div class="splash-bg"></div><div class="scanlines"></div>
+    <header class="sysbar"><span>AINA SYSTEM</span><span class="online"><i></i> ONLINE</span><span>EGANIS / 2026</span></header>
+    <div class="splash-copy"><p class="eyebrow">CREATIVE ARCHIVE / FREE ACCESS</p><h1>AINA<br><em>TERMINAL</em></h1><p class="jp">EGANIS TECH LIBRARY</p><button id="enter" class="enter">タップしてライブラリーへ <b>→</b></button></div>
+    <img class="aina" src="assets/aina.webp" alt="アイナ" onerror="this.hidden=true">
+    <div class="splash-foot"><span>NO ACCOUNT REQUIRED</span><a href="https://discord.gg/Bzdb4DJvk" target="_blank" rel="noopener">DISCORD ↗</a></div>
+  </section>
+  <main id="library" class="library" hidden>
+    <header class="top"><a class="wordmark" href="#top"><span class="sigil">A</span> AINA <i>//</i> TECH LIBRARY</a><div class="top-right"><span class="online"><i></i> ARCHIVE ONLINE</span><a href="https://discord.gg/Bzdb4DJvk" target="_blank" rel="noopener">DISCORD ↗</a></div></header>
+    <section class="hero"><div><p class="eyebrow">EGANIS CREATIVE ARCHIVE / VOL. 001</p><h2>技術を集め、<em>創作を加速する。</em></h2><p>比較ポスターから技術を探し、テンダーのプロンプトをコピー。すべて無料、登録不要。</p><div class="counts"><span><b id="count">0</b> TENDERS</span><span>TECH A / B / C</span><span>FREE ACCESS</span></div></div><div class="hero-mark">EGANIS<br><strong>TECH</strong><br>LIBRARY<span>EST. 2026</span></div></section>
+    <section class="catalog"><div class="catalog-head"><div><p class="eyebrow">01 / SELECT YOUR TECH</p><h2>TECH <em>CATALOG</em></h2></div><label class="search"><span>⌕</span><input id="query" type="search" placeholder="テンダーを検索"></label></div>
+      <div class="filters"><div class="tabs"><button class="active" data-filter="ALL">ALL</button><button data-filter="A">TECH A <small>CASUAL</small></button><button data-filter="B">TECH B <small>PRO</small></button><button data-filter="C">TECH C <small>MOTION</small></button></div><span class="results"><b id="shown">0</b> RESULTS</span></div>
+      <div id="cards" class="cards"></div><p class="empty" id="empty" hidden>該当するテンダーがありません。</p>
+    </section>
+    <footer><span>AINA TERMINAL <i>//</i> EGANIS TECH LIBRARY</span><span>FREE TENDER ARCHIVE / <a href="https://discord.gg/Bzdb4DJvk">DISCORD</a></span></footer>
+  </main>
+  <dialog id="detail"><button class="close" aria-label="閉じる">×</button><div id="detail-content"></div></dialog>
+  <div id="toast" role="status" aria-live="polite"></div><script src="x-items.js"></script><script src="app.js"></script>
+</body></html>

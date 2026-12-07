@@ -1,0 +1,4 @@
+.poster-empty,.detail-poster-empty{height:100%;min-height:140px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;padding:18px;text-align:center;color:#c9b578;background:radial-gradient(ellipse at center,#3b2b12,#17140e 70%);border:1px solid #574321}
+.poster-empty span,.poster-empty small,.detail-poster-empty small{font:10px var(--mono);letter-spacing:.12em;color:#a89b76}
+.poster-empty strong,.detail-poster-empty strong{font:700 clamp(18px,2vw,28px) var(--display);letter-spacing:.06em;color:var(--gold2)}
+.detail-poster-empty{min-height:260px}
