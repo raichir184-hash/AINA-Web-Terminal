@@ -15,6 +15,7 @@ type Tender = {
   tenderVersion: string;
   versions: Array<{ version: number; savedAt: string; name: string; prompt: string; status: "draft" | "published"; verificationStatus: string; tenderVersion: string }>;
   media: Array<{ key: string; type: string; name: string }>;
+  coverStatus?: "missing" | "static" | "uploaded";
   createdAt: string;
   updatedAt: string;
 };
@@ -129,7 +130,7 @@ export default async (request: Request) => {
       };
       if (!validTender(item) || !item.source.startsWith("https://x.com/")) { skipped++; continue; }
       const now = new Date().toISOString();
-      const record: Tender = { ...item, version: 1, versions: [{ version: 1, savedAt: now, name: item.name, prompt: item.prompt, status: item.status, verificationStatus: item.verificationStatus, tenderVersion: item.tenderVersion }], media: [], createdAt: now, updatedAt: now };
+      const record: Tender = { ...item, coverStatus: source?.image ? "static" : "missing", version: 1, versions: [{ version: 1, savedAt: now, name: item.name, prompt: item.prompt, status: item.status, verificationStatus: item.verificationStatus, tenderVersion: item.tenderVersion }], media: [], createdAt: now, updatedAt: now };
       const result = await tenders.setJSON("tenders/" + id, record, { onlyIfNew: true });
       result.modified ? imported++ : skipped++;
     }
@@ -147,7 +148,7 @@ export default async (request: Request) => {
     if (!bytes.length || bytes.length > 4 * 1024 * 1024) return json({ error: "ファイルは4MB以下にしてください。" }, 413);
     const key = "media/" + crypto.randomUUID();
     await assets.set(key, bytes, { metadata: { contentType: match[1], fileName: safeName(body.name), tenderId: body.id } });
-    const updated = { ...record, media: [...record.media, { key, type: match[1].startsWith("video/") ? "video" : "image", name: safeName(body.name) }], version: record.version + 1, updatedAt: new Date().toISOString() };
+    const updated = { ...record, coverStatus: "uploaded" as const, media: [...record.media, { key, type: match[1].startsWith("video/") ? "video" : "image", name: safeName(body.name) }], version: record.version + 1, updatedAt: new Date().toISOString() };
     updated.versions = [...record.versions, { version: updated.version, savedAt: updated.updatedAt, name: updated.name, prompt: updated.prompt, status: updated.status, verificationStatus: updated.verificationStatus, tenderVersion: updated.tenderVersion }].slice(-30);
     await tenders.setJSON("tenders/" + body.id, updated);
     return json(updated, 201);
@@ -157,6 +158,7 @@ export default async (request: Request) => {
     const body = await request.json().catch(() => null);
     if (!validTender(body)) return json({ error: "入力内容を確認してください。" }, 400);
     if (body.status === "published" && body.verificationStatus === "reconstructed") return json({ error: "再構成プロンプトは正式版との照合が終わるまで公開できません。" }, 409);
+    if (body.status === "published") return json({ error: "公開前に表紙画像または動画をアップロードしてください。" }, 409);
     if (await tenders.getMetadata("tenders/" + body.id)) return json({ error: "このIDはすでに使われています。" }, 409);
     const now = new Date().toISOString();
     const item: Tender = { ...body, name: body.name.trim(), tags: body.tags.map((tag: string) => tag.trim()).filter(Boolean), version: 1, versions: [{ version: 1, savedAt: now, name: body.name.trim(), prompt: body.prompt, status: body.status, verificationStatus: body.verificationStatus, tenderVersion: body.tenderVersion }], media: [], createdAt: now, updatedAt: now };
@@ -171,6 +173,7 @@ export default async (request: Request) => {
     const body = await request.json().catch(() => null);
     if (!validTender(body) || body.id !== current.id) return json({ error: "入力内容を確認してください。" }, 400);
     if (body.status === "published" && body.verificationStatus === "reconstructed") return json({ error: "再構成プロンプトは正式版との照合が終わるまで公開できません。" }, 409);
+    if (body.status === "published" && current.coverStatus === "missing" && !current.media.length) return json({ error: "公開前に表紙画像または動画をアップロードしてください。" }, 409);
     const now = new Date().toISOString();
     const changed = JSON.stringify([current.name, current.description, current.category, current.tags, current.prompt, current.source, current.status, current.verificationStatus, current.tenderVersion]) !== JSON.stringify([body.name.trim(), body.description, body.category, body.tags, body.prompt, body.source, body.status, body.verificationStatus, body.tenderVersion]);
     const version = changed ? current.version + 1 : current.version;
