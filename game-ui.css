@@ -60,3 +60,11 @@ body.game-ui-ready .workspace-dialog{max-width:calc(100vw - 24px)}
  body.game-ui-ready .hero{padding-inline:12px}
  body.game-ui-ready .cards{min-width:0}
 }
+
+/* Keep the one-column layout from creating implicit desktop tracks. */
+@media(max-width:980px){
+ body.game-ui-ready #library:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr)!important;grid-auto-columns:minmax(0,1fr);grid-auto-flow:row;width:100%;max-width:100%;margin:0;padding:0 12px}
+ body.game-ui-ready #library>.top{grid-column:1!important;grid-row:auto!important;width:100%!important;max-width:100%;margin:0!important;padding-left:0;padding-right:0}
+ body.game-ui-ready #library>.hero,body.game-ui-ready #library>.catalog,body.game-ui-ready #library>#home-commands,body.game-ui-ready #library>.terminal-log,body.game-ui-ready #library>footer{grid-column:1!important;grid-row:auto!important;width:100%;max-width:100%;min-width:0}
+ body.game-ui-ready #library>.terminal-sidebar{grid-column:1!important;grid-row:auto!important}
+}
