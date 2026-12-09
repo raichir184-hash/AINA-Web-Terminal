@@ -1,43 +1,44 @@
 # AINA TERMINAL CHRISTMAS RELEASE LOG
 
-## Phase 1 — 調査・保全・移植仕様（2026-12-09）
+## Phase 1 ? �����E�ۑS�E�ڐA�d�l�i2026-12-09�j
 
-- 現行 `main` の基準コミットを `08aa58647b66d8b01157c712e85f429ccc241cd0` として固定。
-- GitHubバックアップブランチ `backup/pre-christmas-release-20261209` を作成。
-- 開発ブランチ `feature/christmas-release-20261225` を作成。`main` と本番Netlifyには未反映。
-- 引き継ぎZIPのSHA256 `ACCFA5BB3D5A5D90CB957D8AD481E9B1D0F4A301FB9F260627F7F383A75B5126` を照合。
-- 指定資料 `00_README.md` / `02_FEATURE_INVENTORY.md` / `09_LIGHTWEIGHT_IMPLEMENTATION_PLAN.md` / `10_KNOWN_ISSUES.md` / `08_REUSABLE_CODE/README.md` を確認し、DNA・Memory・AI Link・Import/Export仕様も確認。
+- ���s `main` �̊�R�~�b�g�� `08aa58647b66d8b01157c712e85f429ccc241cd0` �Ƃ��ČŒ�B
+- GitHub�o�b�N�A�b�v�u�����` `backup/pre-christmas-release-20261209` ���쐬�B
+- �J���u�����` `feature/christmas-release-20261225` ���쐬�B`main` �Ɩ{��Netlify�ɂ͖����f�B
+- �����p��ZIP��SHA256 `ACCFA5BB3D5A5D90CB957D8AD481E9B1D0F4A301FB9F260627F7F383A75B5126` ���ƍ��B
+- �w�莑�� `00_README.md` / `02_FEATURE_INVENTORY.md` / `09_LIGHTWEIGHT_IMPLEMENTATION_PLAN.md` / `10_KNOWN_ISSUES.md` / `08_REUSABLE_CODE/README.md` ���m�F���ADNA�EMemory�EAI Link�EImport/Export�d�l���m�F�B
 
-### 固定した境界
+### �Œ肵�����E
 
-- 公開テンダーは既存の `x-items.js`・Netlify Blobs・管理APIを継続利用する。
-- 個人資料は `aina-terminal-local-v1` のIndexedDBだけに置き、公開APIへ送信しない。
-- RHYTHMのUI/CSS/A-B制作機能、認証、共有DB、Notion同期は移植しない。
-- 同名による自動統合や、インポート時の未指定資料削除は行わない。
+- ���J�e���_�[�͊����� `x-items.js`�ENetlify Blobs�E�Ǘ�API���p�����p����B
+- �l������ `aina-terminal-local-v1` ��IndexedDB�����ɒu���A���JAPI�֑��M���Ȃ��B
+- RHYTHM��UI/CSS/A-B����@�\�A�F�؁A���LDB�ANotion�����͈ڐA���Ȃ��B
+- �����ɂ�鎩��������A�C���|�[�g���̖��w�莑���폜�͍s��Ȃ��B
 
-## Phase 2–5 — 最小縦線（実装中）
+## Phase 2?5 ? �ŏ��c���i�������j
 
-### 変更ファイル
+### �ύX�t�@�C��
 
-- `rhythm-core/shelf-core.js` — ID・差分・マージ用コアのコピー。
-- `rhythm-core/workspace-storage.js` — 原本画像付きIndexedDB保存コアのコピー。TERMINAL専用ストアを作るため、ブラウザ公開をファクトリー形式へ調整。
-- `terminal-workspace.js` — 個人資料アダプター。Character DNA、Creative Memory、AI Link、JSONバックアップ/復元、画像検査・保存を担当。
-- `index.html` / `styles.css` — MY ARCHIVE入口とゲームUIに沿ったローカル資料画面を追加。
+- `rhythm-core/shelf-core.js` ? ID�E�����E�}�[�W�p�R�A�̃R�s�[�B
+- `rhythm-core/workspace-storage.js` ? ���{�摜�t��IndexedDB�ۑ��R�A�̃R�s�[�BTERMINAL��p�X�g�A����邽�߁A�u���E�U���J���t�@�N�g���[�`���֒����B
+- `terminal-workspace.js` ? �l�����A�_�v�^�[�BCharacter DNA�ACreative Memory�AAI Link�AJSON�o�b�N�A�b�v/�����A�摜�����E�ۑ���S���B
+- `index.html` / `styles.css` ? MY ARCHIVE�����ƃQ�[��UI�ɉ��������[�J��������ʂ�ǉ��B
 
-### 実装上の安全策
+### ������̈��S��
 
-- `AinaStorage.create({name:'aina-terminal-local-v1',legacy:null})` を明示使用。
-- PNG/JPEG/WebPのみ、1原本3MiBまで。SVG・外部URL・一時blob URLの保存は許可しない。
-- JSON取込は追加／更新／重複候補／警告を表示し、確認ボタンまで保存しない。
-- バックアップ復元は既存作品を削除せず、同一IDのみマージする。
+- `AinaStorage.create({name:'aina-terminal-local-v1',legacy:null})` �𖾎��g�p�B
+- PNG/JPEG/WebP�̂݁A1���{3MiB�܂ŁBSVG�E�O��URL�E�ꎞblob URL�̕ۑ��͋����Ȃ��B
+- JSON�捞�͒ǉ��^�X�V�^�d�����^�x����\�����A�m�F�{�^���܂ŕۑ����Ȃ��B
+- �o�b�N�A�b�v�����͊�����i���폜�����A����ID�̂݃}�[�W����B
 
-## 未解決・試験待ち
+## �������E�����҂�
 
-- 実ブラウザでのIndexedDB保存・再読込・容量不足・別タブ競合。
-- PC/スマホの画面確認。
-- ChatGPTへの画像ドラッグ&ドロップは、ブラウザ間の制限があるため実機確認が必要。保存ボタンを代替経路として用意。
-- 別ブラウザへのバックアップ復元と、AIが返すJSONの実取込。
+- ���u���E�U�ł�IndexedDB�ۑ��E�ēǍ��E�e�ʕs���E�ʃ^�u�����B
+- PC/�X�}�z�̉�ʊm�F�B
+- ChatGPT�ւ̉摜�h���b�O&�h���b�v�́A�u���E�U�Ԃ̐��������邽�ߎ��@�m�F���K�v�B�ۑ��{�^�����֌o�H�Ƃ��ėp�ӁB
+- �ʃu���E�U�ւ̃o�b�N�A�b�v�����ƁAAI���Ԃ�JSON�̎��捞�B
 
-## デプロイ状態
+## �f�v���C���
 
-- 本番デプロイは未実施。公開はユーザーの明示指示後のみ行う。
+- �{�ԃf�v���C�͖����{�B���J�̓��[�U�[�̖����w����̂ݍs���B
+
