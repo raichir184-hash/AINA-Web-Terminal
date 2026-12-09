@@ -83,30 +83,19 @@
   }
 
   function imageById(project, id) { return (project.images || []).find(image => image.id === id); }
-  function imageCard(project, image) {
-    const src = image.imageUrl || '';
-    const linked = image.characterId ? (project.characters || []).find(item => item.id === image.characterId)?.title : image.teamId ? (project.teams || []).find(item => item.id === image.teamId)?.title : image.worldId ? (project.world || []).find(item => item.id === image.worldId)?.title : image.extra?.relatedName;
-    return `<article class="local-image" draggable="true" data-image-id="${esc(image.id)}">
-      <figure><img src="${esc(src)}" alt="${esc(image.title)}" loading="lazy"></figure><div class="local-image-meta"><b>${esc(image.title)}</b><small>${esc(image.assetType || '参考画像')}${linked ? ` ・ ${esc(linked)}` : ''}</small></div>
-      <button type="button" data-download-image="${esc(image.id)}">端末へ保存</button>
-    </article>`;
+  function imageCard(project,image) {
+    const src=image.imageUrl||'',linked=image.characterId?(project.characters||[]).find(x=>x.id===image.characterId)?.title:image.teamId?(project.teams||[]).find(x=>x.id===image.teamId)?.title:image.worldId?(project.world||[]).find(x=>x.id===image.worldId)?.title:image.extra?.relatedName;
+    const tags=(image.tags||[]).slice(0,4).map(tag=>`<span>${esc(tag)}</span>`).join(''),favorite=Boolean(image.extra?.favorite);
+    return `<article class="local-image" draggable="true" data-image-id="${esc(image.id)}"><figure><img src="${esc(src)}" alt="${esc(image.title)}" loading="lazy"></figure><div class="local-image-meta"><b>${esc(image.title)}</b><small>${esc(image.assetType||'参考画像')}${linked?` ・ ${esc(linked)}`:''}</small>${image.extra?.folder?`<small>フォルダー / ${esc(image.extra.folder)}</small>`:''}${tags?`<div class="image-tag-list">${tags}</div>`:''}</div><div class="image-card-actions"><button type="button" data-toggle-favorite="${esc(image.id)}" aria-pressed="${favorite}">${favorite?'★ お気に入り済み':'☆ お気に入り'}</button><button type="button" data-download-image="${esc(image.id)}">端末へ保存</button></div></article>`;
   }
   function renderWorkspace() {
-    const project = selectedProject();
-    content.innerHTML = `<div class="workspace-hud"><span>MY ARCHIVE / 個人アーカイブ</span><span>このブラウザーに保存</span><span>クラウド同期なし</span></div><nav class="workspace-tabs" aria-label="個人資料メニュー">
-      <button type="button" data-workspace-tab="overview" class="active"><small>00</small> ホーム</button>
-      <button type="button" data-workspace-tab="dna"><small>01</small> キャラクター</button>
-      <button type="button" data-workspace-tab="images"><small>02</small> 画像ライブラリ</button>
-      <button type="button" data-workspace-tab="world"><small>03</small> 世界観</button>
-      <button type="button" data-workspace-tab="organization"><small>04</small> 組織</button>
-      <button type="button" data-workspace-tab="groups"><small>05</small> キャラグループ</button>
-      <button type="button" data-workspace-tab="relations"><small>06</small> 関係性</button>
-      <button type="button" data-workspace-tab="scenes"><small>07</small> 脚本・シーン</button>
-      <button type="button" data-workspace-tab="memory"><small>08</small> 制作メモリ</button>
-      <button type="button" data-workspace-tab="link"><small>09</small> AI連携</button>
-      <button type="button" data-workspace-tab="backup"><small>10</small> バックアップ</button>
-    </nav>
-    <section class="workspace-panel" id="workspace-panel"></section>`;
+    content.innerHTML = `<div class="workspace-hud"><span>マイアーカイブ</span><span>このブラウザーに保存</span><span>クラウド同期なし</span></div>
+      <div class="workspace-layout"><nav class="workspace-tabs" aria-label="個人資料メニュー">
+        <div class="workspace-nav-group"><span class="workspace-nav-heading">ホーム</span><button type="button" data-workspace-tab="overview" class="active"><small>00</small><b>制作ロビー</b></button></div>
+        <div class="workspace-nav-group"><span class="workspace-nav-heading">人物・画像</span><button type="button" data-workspace-tab="dna"><small>01</small><b>キャラクター</b></button><button type="button" data-workspace-tab="images"><small>02</small><b>画像ライブラリ</b></button></div>
+        <div class="workspace-nav-group"><span class="workspace-nav-heading">作品設定</span><button type="button" data-workspace-tab="world"><small>03</small><b>世界観</b></button><button type="button" data-workspace-tab="organization"><small>04</small><b>組織</b></button><button type="button" data-workspace-tab="groups"><small>05</small><b>キャラグループ</b></button><button type="button" data-workspace-tab="relations"><small>06</small><b>関係性</b></button></div>
+        <div class="workspace-nav-group"><span class="workspace-nav-heading">制作・連携</span><button type="button" data-workspace-tab="scenes"><small>07</small><b>脚本・シーン</b></button><button type="button" data-workspace-tab="memory"><small>08</small><b>制作メモリ</b></button><button type="button" data-workspace-tab="link"><small>09</small><b>AI連携</b></button><button type="button" data-workspace-tab="backup"><small>10</small><b>バックアップ</b></button></div>
+      </nav><section class="workspace-panel" id="workspace-panel"></section></div>`;
     renderTab('overview');
   }
   function renderTab(tab) {
@@ -150,12 +139,12 @@
     if (tab === 'link') renderLink(panel, project);
     if (tab === 'backup') renderBackup(panel, project);
   }
-  const entityConfig={world:{shelf:'world',title:'WORLD ARCHIVE',name:'World'},organization:{shelf:'teams',title:'ORGANIZATION ARCHIVE',name:'Organization'},groups:{shelf:'teams',title:'CHARACTER GROUPS',name:'Group'},relations:{shelf:'relations',title:'RELATIONSHIP ARCHIVE',name:'Relationship'}};
+  const entityConfig={world:{shelf:'world',title:'世界観アーカイブ',name:'世界観'},organization:{shelf:'teams',title:'組織アーカイブ',name:'組織'},groups:{shelf:'teams',title:'キャラグループ',name:'キャラグループ'},relations:{shelf:'relations',title:'関係性アーカイブ',name:'関係性'}};
   function renderEntityPage(panel,project,kind){
     const config=entityConfig[kind],list=project[config.shelf].filter(record=>kind==='organization'?record.extra?.kind!=='group':kind==='groups'?record.extra?.kind==='group':true);
     const characters=project.characters||[];
     const options=characters.map(character=>`<option value="${esc(character.id)}">${esc(character.title)}</option>`).join('');
-    panel.innerHTML=`<div class="workspace-head"><div><p class="eyebrow">${config.title} / ${esc(project.name)}</p><h2>${config.name.toUpperCase()} <em>DATABASE</em></h2><p>作品内IDでキャラクターや資料を関連付け、名称変更後も参照を維持します。</p></div></div>
+    panel.innerHTML=`<div class="workspace-head"><div><p class="eyebrow">${config.title} / ${esc(project.name)}</p><h2>${config.name} <em>アーカイブ</em></h2><p>作品内IDでキャラクターや資料を関連付け、名称変更後も参照を維持します。</p></div></div>
       <form id="entity-form" class="workspace-form"><input name="id" type="hidden"><label class="field">名前<input name="title" required maxlength="120"></label><label class="field">説明・設定<textarea name="body" maxlength="12000"></textarea></label>
       ${kind==='organization'||kind==='groups'?`<label class="field">所属キャラクター（複数選択）<select name="members" multiple size="${Math.min(Math.max(characters.length,2),6)}">${options}</select></label>`:''}
       ${kind==='organization'?'<label class="field">所属世界のID<input name="worldId" maxlength="120" placeholder="任意"></label>':''}
@@ -173,6 +162,10 @@
     const query = prefs.imageQuery || '';
     const category = prefs.imageCategory || 'all';
     const entityFilter = prefs.imageEntity || 'all';
+    const folderFilter = prefs.imageFolder || 'all';
+    const sort = prefs.imageSort || 'newest';
+    const favoritesOnly = Boolean(prefs.imageFavorites);
+    const pageSize = 24;
     const characters = project.characters || [];
     const organizations = (project.teams || []).filter(item => item.extra?.kind !== 'group');
     const worlds = project.world || [];
@@ -187,21 +180,30 @@
       const records = kind === 'character' ? characters : kind === 'organization' ? organizations : worlds;
       return {kind, id, name: records.find(item => item.id === id)?.title || image.extra?.relatedName || ''};
     };
+    const folders = [...new Set(project.images.map(image => String(image.extra?.folder || '').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ja'));
     const matches = project.images.filter(image => {
       const linked = entityFor(image);
       const isCharacter = linked.kind === 'character' || image.assetType?.startsWith('character_');
       const isOrganization = linked.kind === 'organization';
       const categoryMatch = category === 'all' || category === 'character' && isCharacter || category === 'organization' && isOrganization || category === 'project' && !isCharacter && !isOrganization;
       const entityMatch = entityFilter === 'all' || `${linked.kind}:${linked.id}` === entityFilter;
-      const search = [image.title, image.body, image.assetType, linked.name, ...(image.tags || [])].join(' ').toLocaleLowerCase();
-      return categoryMatch && entityMatch && search.includes(query.toLocaleLowerCase());
+      const folderMatch = folderFilter === 'all' || String(image.extra?.folder || '') === folderFilter;
+      const favoriteMatch = !favoritesOnly || Boolean(image.extra?.favorite);
+      const search = [image.title, image.body, image.assetType, linked.name, image.extra?.folder, image.extra?.originalName, ...(image.tags || [])].join(' ').toLocaleLowerCase();
+      return categoryMatch && entityMatch && folderMatch && favoriteMatch && search.includes(query.toLocaleLowerCase());
     });
+    const stamp = image => Date.parse(image.extra?.importedAt || image.createdAt || 0) || 0;
+    matches.sort((a,b) => sort === 'name' ? a.title.localeCompare(b.title,'ja') : sort === 'oldest' ? stamp(a)-stamp(b) : sort === 'favorites' ? Number(Boolean(b.extra?.favorite))-Number(Boolean(a.extra?.favorite)) || stamp(b)-stamp(a) : stamp(b)-stamp(a));
+    const pageCount = Math.max(1,Math.ceil(matches.length/pageSize));
+    const page = Math.min(Math.max(0,Number(prefs.imagePage)||0),pageCount-1);
+    prefs.imagePage = page;
+    const visibleImages = matches.slice(page*pageSize,(page+1)*pageSize);
     const filters = [['all','すべて'],['character','キャラクター'],['organization','組織'],['project','作品・世界観']];
-    panel.innerHTML = `<div class="workspace-head"><div><p class="eyebrow">画像アーカイブ / ${esc(project.name)}</p><h2>画像 <em>ライブラリ</em></h2><p>大きなサムネイルから資料を探せます。作品、キャラクター、組織に関連付けて保存できます。</p></div></div>
-      <section id="image-dropzone" class="image-dropzone" tabindex="0" aria-label="画像をここへドロップ"><b>画像をここへドラッグ＆ドロップ</b><span>PNG・JPEG・WebP / 1枚3MBまで。ChatGPTから取り込めない場合は、画像をダウンロードしてからここへドロップしてください。</span><label class="file-button">画像を選ぶ<input id="image-files" type="file" accept="image/png,image/jpeg,image/webp" multiple></label></section>
-      <form id="image-upload" class="workspace-form image-upload-form"><div class="grid-2"><label class="field">資料の種類<select name="assetType"><option value="reference">参考画像</option><option value="character_turnaround">三面図</option><option value="character_expression_sheet">表情</option><option value="character_outfit_sheet">衣装</option><option value="key_visual">キービジュアル</option><option value="weapon_sheet">武器</option><option value="background_grid">背景</option><option value="misc_reference">その他</option></select></label><label class="field">関連先<select name="related">${'<option value="">作品全体</option>'}${entityOptions.map(([value,label])=>`<option value="${esc(value)}">${esc(label)}</option>`).join('')}</select></label></div><label class="field">タグ（カンマ区切り）<input name="tags" maxlength="300" placeholder="立ち絵, 表情"></label><button type="submit">選択画像をライブラリに追加</button></form>
-      <div class="image-library-tools"><label class="image-search">検索<input id="image-search" type="search" value="${esc(query)}" placeholder="名前・資料の種類・タグ"></label><label class="field image-entity-filter">関連先で絞り込み<select id="image-entity-filter"><option value="all">すべての関連先</option>${entityOptions.map(([value,label])=>`<option value="${esc(value)}" ${entityFilter===value?'selected':''}>${esc(label)}</option>`).join('')}</select></label><div class="image-filter-tabs" role="group" aria-label="画像の分類">${filters.map(([value,label])=>`<button type="button" data-image-category="${value}" aria-pressed="${category===value}">${label}</button>`).join('')}</div><div class="image-display-controls"><label>表示比率<select id="image-ratio"><option value="original" ${ratio==='original'?'selected':''}>元の比率</option><option value="16/9" ${ratio==='16/9'?'selected':''}>16:9</option><option value="4/3" ${ratio==='4/3'?'selected':''}>4:3</option><option value="3/4" ${ratio==='3/4'?'selected':''}>3:4</option><option value="1/1" ${ratio==='1/1'?'selected':''}>1:1</option><option value="9/16" ${ratio==='9/16'?'selected':''}>9:16</option></select></label><label>カードサイズ<select id="image-size"><option value="small" ${size==='small'?'selected':''}>小</option><option value="medium" ${size==='medium'?'selected':''}>中</option><option value="large" ${size==='large'?'selected':''}>大</option></select></label></div></div>
-      <p class="image-result-count">${matches.length} 件の画像資料</p><div class="image-library-grid size-${esc(size)} ratio-${ratio.replace('/','-')}">${matches.map(image => imageCard(project,image)).join('') || '<p class="muted image-empty">条件に合う画像がありません。画像を追加するか、絞り込み条件を変更してください。</p>'}</div>`;
+    panel.innerHTML = `<div class="workspace-head"><div><p class="eyebrow">画像アーカイブ / ${esc(project.name)}</p><h2>画像 <em>ライブラリ</em></h2><p>フォルダー・タグ・関連先で整理し、大きな一覧から資料を探せます。</p></div></div>
+      <details class="image-ingest"><summary><span><b>画像を新規取り込み</b><small>ドラッグ＆ドロップ、またはファイルを選択</small></span><i>＋</i></summary><div class="image-ingest-body"><section id="image-dropzone" class="image-dropzone" tabindex="0" aria-label="画像をここへドロップ"><b>画像をここへドラッグ＆ドロップ</b><span>PNG・JPEG・WebP / 1枚3MBまで。ChatGPTから取り込めない場合は、画像をダウンロードしてからここへドロップしてください。</span><label class="file-button">画像を選ぶ<input id="image-files" type="file" accept="image/png,image/jpeg,image/webp" multiple></label></section>
+      <form id="image-upload" class="workspace-form image-upload-form"><div class="grid-2"><label class="field">資料の種類<select name="assetType"><option value="reference">参考画像</option><option value="character_turnaround">三面図</option><option value="character_expression_sheet">表情</option><option value="character_outfit_sheet">衣装</option><option value="key_visual">キービジュアル</option><option value="weapon_sheet">武器</option><option value="background_grid">背景</option><option value="misc_reference">その他</option></select></label><label class="field">関連先<select name="related">${'<option value="">作品全体</option>'}${entityOptions.map(([value,label])=>`<option value="${esc(value)}">${esc(label)}</option>`).join('')}</select></label></div><div class="grid-2"><label class="field">フォルダー<input name="folder" maxlength="120" placeholder="例：キャラクター / アイナ"></label><label class="field">タグ（カンマ区切り）<input name="tags" maxlength="300" placeholder="立ち絵, 表情"></label></div><button type="submit">選択画像をライブラリに追加</button></form></div></details>
+      <div class="image-library-tools"><label class="image-search">検索<input id="image-search" type="search" value="${esc(query)}" placeholder="画像名・フォルダー・タグ・関連先"></label><label class="field image-entity-filter">関連先で絞り込み<select id="image-entity-filter"><option value="all">すべての関連先</option>${entityOptions.map(([value,label])=>`<option value="${esc(value)}" ${entityFilter===value?'selected':''}>${esc(label)}</option>`).join('')}</select></label><label class="field">フォルダー<select id="image-folder-filter"><option value="all">すべてのフォルダー</option>${folders.map(folder=>`<option value="${esc(folder)}" ${folderFilter===folder?'selected':''}>${esc(folder)}</option>`).join('')}</select></label><label class="field">並べ替え<select id="image-sort"><option value="newest" ${sort==='newest'?'selected':''}>新しい順</option><option value="oldest" ${sort==='oldest'?'selected':''}>古い順</option><option value="name" ${sort==='name'?'selected':''}>名前順</option><option value="favorites" ${sort==='favorites'?'selected':''}>お気に入り優先</option></select></label><div class="image-filter-tabs" role="group" aria-label="画像の分類">${filters.map(([value,label])=>`<button type="button" data-image-category="${value}" aria-pressed="${category===value}">${label}</button>`).join('')}<button type="button" id="image-favorite-filter" aria-pressed="${favoritesOnly}">${favoritesOnly?'★ お気に入りのみ':'☆ お気に入り'}</button></div><div class="image-display-controls"><label>表示比率<select id="image-ratio"><option value="original" ${ratio==='original'?'selected':''}>元の比率</option><option value="16/9" ${ratio==='16/9'?'selected':''}>16:9</option><option value="4/3" ${ratio==='4/3'?'selected':''}>4:3</option><option value="3/4" ${ratio==='3/4'?'selected':''}>3:4</option><option value="1/1" ${ratio==='1/1'?'selected':''}>1:1</option><option value="9/16" ${ratio==='9/16'?'selected':''}>9:16</option></select></label><label>カードサイズ<select id="image-size"><option value="small" ${size==='small'?'selected':''}>小</option><option value="medium" ${size==='medium'?'selected':''}>中</option><option value="large" ${size==='large'?'selected':''}>大</option></select></label></div></div>
+      <p class="image-result-count">表示中 ${matches.length ? page*pageSize+1 : 0}–${Math.min((page+1)*pageSize,matches.length)} / ${matches.length} 件</p><div class="image-library-grid size-${esc(size)} ratio-${ratio.replace('/','-')}">${matches.map(image => imageCard(project,image)).join('') || '<p class="muted image-empty">条件に合う画像がありません。画像を追加するか、絞り込み条件を変更してください。</p>'}</div><nav class="image-pagination"><button type="button" data-image-page="-1" ${page===0?'disabled':''}>前へ</button><span>${page+1} / ${pageCount} ページ</span><button type="button" data-image-page="1" ${page>=pageCount-1?'disabled':''}>次へ</button></nav>`;
 
     const relationSelect = panel.querySelector('[name="related"]');
     const fileInput = $('#image-files', panel);
@@ -214,11 +216,12 @@
       const formData = new FormData(form);
       const [relatedKind='', relatedId=''] = String(formData.get('related') || '').split(':');
       const relatedName = relationName(String(formData.get('related') || ''));
+      const folder = String(formData.get('folder') || '').trim();
       try {
         const additions = [];
         for (const source of files) {
           const file = await verifiedImageFile(source);
-          additions.push({id:uid('image'),title:file.name.replace(/\.[^.]+$/,''),body:'',section:'images',projectId:project.id,characterId:relatedKind==='character'?relatedId:undefined,teamId:relatedKind==='organization'?relatedId:undefined,worldId:relatedKind==='world'?relatedId:undefined,assetType:formData.get('assetType'),tags:String(formData.get('tags')).split(',').map(tag=>tag.trim()).filter(Boolean),status:'saved',imageUrl:await dataURL(file),extra:{originalName:file.name,originalMime:file.type,relatedKind,relatedId,relatedName,importedAt:now()}});
+          additions.push({id:uid('image'),title:file.name.replace(/\.[^.]+$/,''),body:'',section:'images',projectId:project.id,characterId:relatedKind==='character'?relatedId:undefined,teamId:relatedKind==='organization'?relatedId:undefined,worldId:relatedKind==='world'?relatedId:undefined,assetType:formData.get('assetType'),tags:String(formData.get('tags')).split(',').map(tag=>tag.trim()).filter(Boolean),status:'saved',imageUrl:await dataURL(file),extra:{originalName:file.name,originalMime:file.type,relatedKind,relatedId,relatedName,folder,importedAt:now()}});
         }
         project.images.push(...additions); project.updatedAt=now(); await persist(`${additions.length}枚の画像を保存しました`); renderTab('images');
       } catch (error) { message(error.message || '画像を取り込めませんでした。','error'); }
@@ -233,8 +236,12 @@
     $('#image-ratio',panel).onchange=event=>{prefs.imageRatio=event.target.value;renderTab('images')};
     $('#image-size',panel).onchange=event=>{prefs.imageSize=event.target.value;renderTab('images')};
     $('#image-entity-filter',panel).onchange=event=>{prefs.imageEntity=event.target.value;renderTab('images')};
-    $('#image-search',panel).oninput=event=>{prefs.imageQuery=event.target.value;const pos=event.target.selectionStart;renderTab('images');const input=$('#image-search');input.focus();input.setSelectionRange(pos,pos)};
-    panel.querySelectorAll('[data-image-category]').forEach(button=>button.onclick=()=>{prefs.imageCategory=button.dataset.imageCategory;renderTab('images')});
+    $('#image-search',panel).oninput=event=>{prefs.imageQuery=event.target.value;prefs.imagePage=0;const pos=event.target.selectionStart;renderTab('images');const input=$('#image-search');input.focus();input.setSelectionRange(pos,pos)};
+    $('#image-folder-filter',panel).onchange=event=>{prefs.imageFolder=event.target.value;prefs.imagePage=0;renderTab('images')};
+    $('#image-sort',panel).onchange=event=>{prefs.imageSort=event.target.value;prefs.imagePage=0;renderTab('images')};
+    $('#image-favorite-filter',panel)?.addEventListener('click',()=>{prefs.imageFavorites=!favoritesOnly;prefs.imagePage=0;renderTab('images')});
+    panel.querySelectorAll('[data-image-page]').forEach(button=>button.onclick=()=>{prefs.imagePage=page+Number(button.dataset.imagePage);renderTab('images')});
+    panel.querySelectorAll('[data-image-category]').forEach(button=>button.onclick=()=>{prefs.imageCategory=button.dataset.imageCategory;prefs.imagePage=0;renderTab('images')});
     bindImageActions(panel,project);
   }
 
@@ -307,6 +314,21 @@
     $('#scene-reset').onclick=()=>form.reset();
     panel.querySelectorAll('[data-edit-scene]').forEach(button=>button.onclick=()=>{const record=records.find(item=>item.id===button.dataset.editScene);if(!record)return;form.elements.id.value=record.id;form.elements.title.value=record.title;form.elements.summary.value=record.extra.summary||'';form.elements.body.value=record.body||'';form.elements.stageDirections.value=record.extra.stageDirections||'';form.elements.tags.value=(record.tags||[]).join(', ');for(const option of form.elements.castIds.options)option.selected=(record.extra.castIds||[]).includes(option.value);form.scrollIntoView({behavior:'smooth',block:'start'});});
   }
+  async function readDroppedImages(dataTransfer) {
+    const files=[...(dataTransfer?.files||[])].filter(file=>file.type.startsWith('image/'));
+    for(const item of [...(dataTransfer?.items||[])]) if(item.kind==='file'){const file=item.getAsFile();if(file&&file.type.startsWith('image/')&&!files.includes(file))files.push(file);}
+    if(files.length)return files;
+    let candidate=String(dataTransfer?.getData('text/uri-list')||'').split(/\r?\n/).find(value=>value.trim()&&!value.trim().startsWith('#'))?.trim()||'';
+    if(!candidate){const markup=String(dataTransfer?.getData('text/html')||'');const doc=new DOMParser().parseFromString(markup,'text/html');candidate=doc.querySelector('img[src]')?.getAttribute('src')||'';}
+    if(!candidate)throw new Error('画像ファイルを受け取れませんでした。画像を保存してからドロップしてください。');
+    if(candidate.startsWith('data:image/')){const response=await fetch(candidate);const blob=await response.blob();return [new File([blob],'chatgpt-image',{type:blob.type})];}
+    let url;try{url=new URL(candidate,location.href);}catch{throw new Error('この形式のドラッグには対応していません。画像を保存してからドロップしてください。');}
+    const trusted=['oaiusercontent.com','openai.com','chatgpt.com'].some(domain=>url.hostname===domain||url.hostname.endsWith('.'+domain));
+    if(url.protocol!=='https:'||!trusted)throw new Error('安全のためこの画像リンクは取得しません。画像を保存してからドロップしてください。');
+    const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
+    try{const response=await fetch(url.href,{mode:'cors',credentials:'omit',redirect:'follow',signal:controller.signal});const finalUrl=new URL(response.url);if(!response.ok||!['oaiusercontent.com','openai.com','chatgpt.com'].some(domain=>finalUrl.hostname===domain||finalUrl.hostname.endsWith('.'+domain)))throw new Error('ChatGPT画像を取得できませんでした。画像を保存してからドロップしてください。');if(Number(response.headers.get('content-length')||0)>MAX_IMAGE_BYTES)throw new Error('画像は1枚3MB以下にしてください。');const blob=await response.blob();if(blob.size>MAX_IMAGE_BYTES)throw new Error('画像は1枚3MB以下にしてください。');return [new File([blob],`chatgpt-image.${blob.type.split('/')[1]||'png'}`,{type:blob.type})];}catch(error){if(error.name==='AbortError')throw new Error('画像の受信がタイムアウトしました。画像を保存してからドロップしてください。');throw error;}finally{clearTimeout(timeout);}
+  }
+
   async function verifiedImageFile(file) {
     if (!file || !file.size || file.size > MAX_IMAGE_BYTES) throw new Error('画像は1枚3MB以下にしてください。');
     const bytes = new Uint8Array(await file.slice(0,12).arrayBuffer());
@@ -394,9 +416,14 @@
   async function commitRestore(){if(!pendingImport?.backup)return; const incoming=pendingImport.backup; for(const next of incoming.projects){const old=state.projects.find(project=>project.id===next.id);if(!old){state.projects.push(next);continue;} const data=currentPackage(next);state.projects[state.projects.indexOf(old)]=AinaShelf.merge(old,AinaShelf.packageData(data,old));} selectedProjectId=state.current||selectedProjectId||state.projects[0]?.id||'';pendingImport=null;await persist('バックアップを復元しました');renderTab('backup');}
 
   function download(filename, text, type) { const blob=new Blob([text],{type});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download=filename;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000); }
-  function bindImageActions(root, project) { root.querySelectorAll('[data-download-image]').forEach(button=>button.onclick=()=>{const image=imageById(project,button.dataset.downloadImage);if(!image?.imageUrl)return;const link=document.createElement('a');link.href=image.imageUrl;link.download=(image.extra?.originalName||`${image.title}.png`).replace(/[^\w.-]+/g,'_');link.click();}); root.querySelectorAll('.local-image').forEach(card=>card.addEventListener('dragstart',event=>{const image=imageById(project,card.dataset.imageId);if(!image?.imageUrl)return;event.dataTransfer.effectAllowed='copy';event.dataTransfer.setData('text/uri-list',image.imageUrl);event.dataTransfer.setData('text/plain',image.title);event.dataTransfer.setData('DownloadURL',`${image.extra?.originalMime||'image/png'}:${image.extra?.originalName||'aina-reference.png'}:${image.imageUrl}`);})); }
+  function bindImageActions(root,project) {
+    root.querySelectorAll('[data-download-image]').forEach(button=>button.onclick=()=>{const image=imageById(selectedProject()||project,button.dataset.downloadImage);if(!image?.imageUrl)return;const link=document.createElement('a');link.href=image.imageUrl;link.download=(image.extra?.originalName||`${image.title}.png`).replace(/[^\\w.-]+/g,'_');link.click();});
+    root.querySelectorAll('[data-toggle-favorite]').forEach(button=>button.onclick=async()=>{const current=selectedProject()||project,image=imageById(current,button.dataset.toggleFavorite);if(!image)return;image.extra={...(image.extra||{}),favorite:!image.extra?.favorite};current.updatedAt=now();const tab=root.closest('#workspace-panel')?.className.match(/\\bpanel-([a-z]+)\\b/)?.[1]||'images';await persist(image.extra.favorite?'お気に入りに追加しました':'お気に入りを解除しました');renderTab(tab);});
+    root.querySelectorAll('.local-image').forEach(card=>card.addEventListener('dragstart',event=>{const image=imageById(selectedProject()||project,card.dataset.imageId);if(!image?.imageUrl)return;event.dataTransfer.effectAllowed='copy';event.dataTransfer.setData('text/uri-list',image.imageUrl);event.dataTransfer.setData('text/plain',image.title);event.dataTransfer.setData('DownloadURL',`${image.extra?.originalMime||'image/png'}:${image.extra?.originalName||'aina-reference.png'}:${image.imageUrl}`);}));
+  }
 
   window.AinaWorkspaceOpen = function(tab='overview') { if(!dialog.open){dialog.showModal();renderWorkspace();} if(tab&&tab!=='overview')renderTab(tab); };
-  document.addEventListener('click', event => { const trigger=event.target.closest('#open-workspace'); if(trigger){dialog.showModal();renderWorkspace();message('このブラウザ内の個人資料を開きました。');} if(event.target.closest('#close-workspace'))dialog.close(); const tab=event.target.closest('[data-workspace-tab]');if(tab)renderTab(tab.dataset.workspaceTab); });
+  document.querySelector('#close-workspace')?.addEventListener('click', event => { event.preventDefault(); event.stopPropagation(); if(dialog.open) dialog.close(); });
+  document.addEventListener('click', event => { const trigger=event.target.closest('#open-workspace'); if(trigger){if(!dialog.open)dialog.showModal();renderWorkspace();message('このブラウザ内の個人資料を開きました。');return;} const tab=event.target.closest('[data-workspace-tab]');if(tab){renderTab(tab.dataset.workspaceTab);window.AinaTerminalSound?.('select');} });
   read().catch(error=>message(`ローカル保存を読み込めません: ${error.message}`, 'error'));
 })();
