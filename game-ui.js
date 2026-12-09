@@ -4,17 +4,17 @@
   const library = document.querySelector('#library');
   if (!library) return;
   const navItems = [
-    ['home', 'HOME', 'LOBBY', '?'],
-    ['tenders', 'TENDER LIBRARY', 'PUBLIC / TECH A�EB�EC', '?'],
-    ['dna', 'CHARACTER ARCHIVE', 'PRIVATE / DNA', '?'],
-    ['images', 'IMAGE LIBRARY', 'PRIVATE / ASSETS', '?'],
-    ['world', 'WORLD ARCHIVE', 'PRIVATE / LORE', '��'],
-    ['organization', 'ORGANIZATIONS', 'PRIVATE / TEAMS', '?'],
-    ['groups', 'CHARACTER GROUPS', 'PRIVATE / PARTY', '?'],
-    ['relations', 'RELATIONSHIPS', 'PRIVATE / LINKS', '?'],
-    ['memory', 'CREATIVE MEMORY', 'PRIVATE / NOTES', '?'],
-    ['link', 'AI LINK', 'EXPORT / IMPORT', '?'],
-    ['backup', 'BACKUP VAULT', 'LOCAL / JSON', '?']
+    ['home', 'HOME', 'LOBBY', '⌂'],
+    ['tenders', 'TENDER LIBRARY', 'PUBLIC / TECH A·B·C', '▦'],
+    ['dna', 'CHARACTER ARCHIVE', 'PRIVATE / DNA', '◈'],
+    ['images', 'IMAGE LIBRARY', 'PRIVATE / ASSETS', '▧'],
+    ['world', 'WORLD ARCHIVE', 'PRIVATE / LORE', '◎'],
+    ['organization', 'ORGANIZATIONS', 'PRIVATE / TEAMS', '⌘'],
+    ['groups', 'CHARACTER GROUPS', 'PRIVATE / PARTY', '◫'],
+    ['relations', 'RELATIONSHIPS', 'PRIVATE / LINKS', '⌁'],
+    ['memory', 'CREATIVE MEMORY', 'PRIVATE / NOTES', '▤'],
+    ['link', 'AI LINK', 'EXPORT / IMPORT', '↗'],
+    ['backup', 'BACKUP VAULT', 'LOCAL / JSON', '▣']
   ];
   let initialized = false;
   try {
@@ -35,17 +35,17 @@
     const heading = hero.querySelector('.hero-copy h2');
     const summary = hero.querySelector('.hero-copy>p:not(.eyebrow)');
     const eyebrow = hero.querySelector('.hero-copy .eyebrow');
-    if (heading) heading.innerHTML = '�n��̋N�_���A<em>��������B</em>';
-    if (summary) summary.textContent = '�e���_�[�A�L�����N�^�[�A�摜�A���상�����B�l��AI�̋�������ɕK�v�Ȏ������A�ЂƂ̃^�[�~�i���ցB';
+    if (heading) heading.innerHTML = '創作の起点を、<em>ここから。</em>';
+    if (summary) summary.textContent = 'テンダー、キャラクター、画像、制作メモリ。人とAIの共同制作に必要な資料を、ひとつのターミナルへ。';
     if (eyebrow) eyebrow.textContent = 'EGANIS COMMAND LOBBY / CREATIVE WORKSPACE';
 
     const nav = document.createElement('nav');
     nav.className = 'terminal-sidebar';
     nav.setAttribute('aria-label', 'AINA TERMINAL pages');
-    nav.innerHTML = `<div class="sidebar-brand"><span class="sigil">A</span><div class="sidebar-brand-copy"><b>TERMINAL</b><small>EGANIS / NODE 01</small></div><button id="sidebar-toggle" class="sidebar-collapse" type="button" aria-label="�T�C�h���j���[��܂肽����" aria-pressed="false">?</button></div>
+    nav.innerHTML = `<div class="sidebar-brand"><span class="sigil">A</span><div class="sidebar-brand-copy"><b>TERMINAL</b><small>EGANIS / NODE 01</small></div><button id="sidebar-toggle" class="sidebar-collapse" type="button" aria-label="サイドメニューを折りたたむ" aria-pressed="false">‹</button></div>
       <div class="sidebar-label">COMMAND MENU</div>
-      ${navItems.map(([id, title, sub, icon]) => `<button type="button" class="side-command" data-command="${id}" ${id === 'home' ? 'aria-current="page"' : ''}><span class="side-icon" aria-hidden="true">${icon}</span><span class="side-copy"><b>${title}</b><small>${sub}</small></span><span class="side-arrow" aria-hidden="true">?</span></button>`).join('')}
-      <a class="side-discord" href="https://discord.gg/Bzdb4DJvk" target="_blank" rel="noopener"><span aria-hidden="true">?</span><span>DISCORD<small>COMMUNITY LINK</small></span>?</a>`;
+      ${navItems.map(([id, title, sub, icon]) => `<button type="button" class="side-command" data-command="${id}" ${id === 'home' ? 'aria-current="page"' : ''}><span class="side-icon" aria-hidden="true">${icon}</span><span class="side-copy"><b>${title}</b><small>${sub}</small></span><span class="side-arrow" aria-hidden="true">›</span></button>`).join('')}
+      <a class="side-discord" href="https://discord.gg/Bzdb4DJvk" target="_blank" rel="noopener"><span aria-hidden="true">◉</span><span>DISCORD<small>COMMUNITY LINK</small></span>↗</a>`;
     top.insertAdjacentElement('afterend', nav);
     const wipe = document.createElement('div');
     wipe.className = 'transition-wipe';
@@ -56,16 +56,16 @@
     commands.id = 'home-commands';
     commands.className = 'home-commands';
     commands.setAttribute('aria-label', 'Creative workspace commands');
-    commands.innerHTML = `<div class="command-section-head"><div><p class="eyebrow">00 / COMMAND LOBBY</p><h2>������A<em>��������B</em></h2></div><span class="section-code">EGANIS // TERMINAL</span></div>
+    commands.innerHTML = `<div class="command-section-head"><div><p class="eyebrow">00 / COMMAND LOBBY</p><h2>制作を、<em>ここから。</em></h2></div><span class="section-code">EGANIS // TERMINAL</span></div>
       <div class="command-grid">
-        <button class="command-tile command-feature" type="button" data-command="tenders"><span class="command-index">01 / PUBLIC</span><span class="command-glyph">?</span><b>�e���_�[���C�u����</b><small>���J���̐���e���_�[��T���E�R�s�[����</small><span class="command-meta"><strong id="lobby-tender-count">?</strong> TENDERS <i>OPEN ��</i></span></button>
-        <button class="command-tile" type="button" data-command="dna"><span class="command-index">02 / PRIVATE</span><span class="command-glyph">?</span><b>�L�����N�^�[�}��</b><small>�����̃L�����N�^�[�ݒ�ƎQ�Ǝ���</small><span class="command-meta">CHARACTER DNA <i>OPEN ��</i></span></button>
-        <button class="command-tile" type="button" data-command="images"><span class="command-index">03 / PRIVATE</span><span class="command-glyph">?</span><b>�摜���C�u����</b><small>�摜���{�𐮗�����AI�փh���b�O</small><span class="command-meta">IMAGE ARCHIVE <i>OPEN ��</i></span></button>
-        <button class="command-tile" type="button" data-command="world"><span class="command-index">04 / PRIVATE</span><span class="command-glyph">��</span><b>���E�σA�[�J�C�u</b><small>����E�ݒ�E���쎑�����܂Ƃ߂�</small><span class="command-meta">WORLD ARCHIVE <i>OPEN ��</i></span></button>
-        <button class="command-tile" type="button" data-command="memory"><span class="command-index">05 / PRIVATE</span><span class="command-glyph">?</span><b>�N���G�C�e�B�u������</b><small>�m�肵���ݒ�␧�샋�[����ۑ�</small><span class="command-meta">CREATIVE MEMORY <i>OPEN ��</i></span></button>
-        <button class="command-tile command-accent" type="button" data-command="link"><span class="command-index">06 / EXPORT</span><span class="command-glyph">?</span><b>AI LINK</b><small>�I�񂾎�����AI�����p�b�P�[�W�ɂ���</small><span class="command-meta">COPY / IMPORT <i>OPEN ��</i></span></button>
+        <button class="command-tile command-feature" type="button" data-command="tenders"><span class="command-index">01 / PUBLIC</span><span class="command-glyph">▦</span><b>テンダーライブラリ</b><small>公開中の制作テンダーを探す・コピーする</small><span class="command-meta"><strong id="lobby-tender-count">—</strong> TENDERS <i>OPEN →</i></span></button>
+        <button class="command-tile" type="button" data-command="dna"><span class="command-index">02 / PRIVATE</span><span class="command-glyph">◈</span><b>キャラクター図鑑</b><small>自分のキャラクター設定と参照資料</small><span class="command-meta">CHARACTER DNA <i>OPEN →</i></span></button>
+        <button class="command-tile" type="button" data-command="images"><span class="command-index">03 / PRIVATE</span><span class="command-glyph">▧</span><b>画像ライブラリ</b><small>画像原本を整理してAIへドラッグ</small><span class="command-meta">IMAGE ARCHIVE <i>OPEN →</i></span></button>
+        <button class="command-tile" type="button" data-command="world"><span class="command-index">04 / PRIVATE</span><span class="command-glyph">◎</span><b>世界観アーカイブ</b><small>舞台・設定・制作資料をまとめる</small><span class="command-meta">WORLD ARCHIVE <i>OPEN →</i></span></button>
+        <button class="command-tile" type="button" data-command="memory"><span class="command-index">05 / PRIVATE</span><span class="command-glyph">▤</span><b>クリエイティブメモリ</b><small>確定した設定や制作ルールを保存</small><span class="command-meta">CREATIVE MEMORY <i>OPEN →</i></span></button>
+        <button class="command-tile command-accent" type="button" data-command="link"><span class="command-index">06 / EXPORT</span><span class="command-glyph">↗</span><b>AI LINK</b><small>選んだ資料をAI向けパッケージにする</small><span class="command-meta">COPY / IMPORT <i>OPEN →</i></span></button>
       </div>
-      <div class="lobby-foot"><span><i class="status-dot"></i>PUBLIC TENDER LIBRARY</span><span>�l�f�[�^�͂��̃u���E�U�̒��ɕۑ�����܂�</span><button type="button" data-command="backup">BACKUP VAULT ?</button></div>`;
+      <div class="lobby-foot"><span><i class="status-dot"></i>PUBLIC TENDER LIBRARY</span><span>個人データはこのブラウザの中に保存されます</span><button type="button" data-command="backup">BACKUP VAULT ↗</button></div>`;
     hero.insertAdjacentElement('afterend', commands);
     library.dataset.view = /^\/tender\//.test(location.pathname) ? 'tenders' : 'home';
     nav.querySelectorAll('.side-command').forEach(button => {
@@ -75,8 +75,8 @@
     nav.querySelector('#sidebar-toggle')?.addEventListener('click', event => {
       const compact = document.body.classList.toggle('sidebar-compact');
       event.currentTarget.setAttribute('aria-pressed', String(compact));
-      event.currentTarget.setAttribute('aria-label', compact ? '�T�C�h���j���[��W�J' : '�T�C�h���j���[��܂肽����');
-      event.currentTarget.textContent = compact ? '?' : '?';
+      event.currentTarget.setAttribute('aria-label', compact ? 'サイドメニューを展開' : 'サイドメニューを折りたたむ');
+      event.currentTarget.textContent = compact ? '›' : '‹';
       window.AinaTerminalSound?.('tap');
     });
     document.body.classList.add('game-ui-ready');
@@ -152,4 +152,3 @@
   if (!library.hidden) setup();
   if (!library.hidden && location.hash) window.setTimeout(() => view(location.hash.replace(/^#\/?/, ''), false), 0);
 })();
-
