@@ -90,12 +90,12 @@
 
   function renderWorkspace() {
     const project = selectedProject();
-    content.innerHTML = `<nav class="workspace-tabs" aria-label="個人資料">
-      <button type="button" data-workspace-tab="overview" class="active">COMMAND</button>
-      <button type="button" data-workspace-tab="dna">CHARACTER DNA</button>
-      <button type="button" data-workspace-tab="memory">CREATIVE MEMORY</button>
-      <button type="button" data-workspace-tab="link">AI LINK</button>
-      <button type="button" data-workspace-tab="backup">BACKUP</button>
+    content.innerHTML = `<div class="workspace-hud"><span>MY ARCHIVE</span><span>LOCAL NODE / SECURE</span><span>NO CLOUD SYNC</span></div><nav class="workspace-tabs" aria-label="個人資料">
+      <button type="button" data-workspace-tab="overview" class="active"><small>00</small> COMMAND</button>
+      <button type="button" data-workspace-tab="dna"><small>01</small> CHARACTER DNA</button>
+      <button type="button" data-workspace-tab="memory"><small>02</small> CREATIVE MEMORY</button>
+      <button type="button" data-workspace-tab="link"><small>03</small> AI LINK</button>
+      <button type="button" data-workspace-tab="backup"><small>04</small> BACKUP</button>
     </nav>
     <section class="workspace-panel" id="workspace-panel"></section>`;
     renderTab('overview');
@@ -104,14 +104,16 @@
   function renderTab(tab) {
     document.querySelectorAll('[data-workspace-tab]').forEach(button => button.classList.toggle('active', button.dataset.workspaceTab === tab));
     const panel = $('#workspace-panel');
+    panel.className = `workspace-panel panel-enter panel-${tab}`;
     const project = selectedProject();
     if (tab === 'overview') {
-      panel.innerHTML = `<div class="workspace-head"><div><p class="eyebrow">LOCAL ONLY / PRIVATE ARCHIVE</p><h2>MY <em>ARCHIVE</em></h2><p>公開テンダーと完全に分離された、このブラウザ専用の制作資料です。</p></div></div>
+      panel.innerHTML = `<div class="workspace-head"><div><p class="eyebrow">LOCAL ONLY / PRIVATE ARCHIVE</p><h2>MY <em>ARCHIVE</em></h2><p>公開テンダーと完全に分離された、このブラウザ専用の制作資料です。</p></div><div class="archive-rank"><b>LV. 01</b><span>CREATOR NODE</span></div></div>
         <label class="field">作品を選択<select id="workspace-project">${projectOptions()}</select></label>
         <form id="new-project" class="inline-form"><input name="name" maxlength="120" placeholder="新しい作品名"><button>作品を作成</button></form>
-        ${project ? `<div class="workspace-stats"><span><b>${project.characters.length}</b> CHARACTERS</span><span><b>${project.sources.length}</b> MEMORIES</span><span><b>${project.images.length}</b> ORIGINAL IMAGES</span></div><div class="workspace-note">作品ID: <code>${esc(project.id)}</code><br>保存先: このブラウザの IndexedDB。別の端末・ブラウザには自動同期されません。</div>` : `<div class="workspace-empty">作品を作成すると、キャラクター資料と制作メモリを登録できます。</div>`}`;
+        ${project ? `<div class="workspace-stats"><span><b>${project.characters.length}</b> CHARACTERS</span><span><b>${project.sources.length}</b> MEMORIES</span><span><b>${project.images.length}</b> ORIGINAL IMAGES</span></div><section class="command-deck"><button type="button" data-go="dna"><i>01</i><b>CHARACTER DNA</b><small>キャラの固定事項と原本を登録</small></button><button type="button" data-go="memory"><i>02</i><b>CREATIVE MEMORY</b><small>正史・ルール・改善点を整理</small></button><button type="button" data-go="link"><i>03</i><b>AI LINK</b><small>AIへ渡し、候補を取り込む</small></button><button type="button" data-go="backup"><i>04</i><b>BACKUP VAULT</b><small>別端末へ持ち出せるJSON</small></button></section><div class="workspace-note">作品ID: <code>${esc(project.id)}</code><br>保存先: このブラウザの IndexedDB。別の端末・ブラウザには自動同期されません。</div>` : `<div class="workspace-empty">作品を作成すると、キャラクター資料と制作メモリを登録できます。</div>`}`;
       $('#workspace-project')?.addEventListener('change', event => { selectedProjectId = event.target.value; renderWorkspace(); });
       $('#new-project')?.addEventListener('submit', async event => { event.preventDefault(); makeProject(new FormData(event.currentTarget).get('name')); await persist('新しい作品を保存しました'); renderWorkspace(); });
+      panel.querySelectorAll('[data-go]').forEach(button => button.onclick = () => renderTab(button.dataset.go));
       return;
     }
     if (!project) { panel.innerHTML = '<div class="workspace-empty">先にCOMMANDで作品を作成してください。</div>'; return; }
