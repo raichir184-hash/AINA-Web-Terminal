@@ -4,7 +4,7 @@
   const referencePattern=/aina-asset:\/\/[a-f0-9]{64}/g;
   function create({indexedDB=root.indexedDB,crypto=root.crypto,legacy=root.localStorage,name='aina-workspace-db'}={}){
     let connection,queue=Promise.resolve(),revision;
-    function open(){if(connection)return connection;connection=new Promise((resolve,reject)=>{if(!indexedDB)return reject(new Error('���̊��ł�IndexedDB�𗘗p�ł��܂���'));const request=indexedDB.open(name,1);request.onupgradeneeded=()=>{request.result.createObjectStore('state');request.result.createObjectStore('images');};request.onerror=()=>reject(request.error);request.onblocked=()=>reject(new Error('�ۑ��̈悪�ʂ̃^�u�Ŏg�p���ł�'));request.onsuccess=()=>{const db=request.result;db.onversionchange=()=>{db.close();connection=null;};resolve(db);};});return connection;}
+    function open(){if(connection)return connection;connection=new Promise((resolve,reject)=>{if(!indexedDB)return reject(new Error('この環境ではIndexedDBを利用できません'));const request=indexedDB.open(name,1);request.onupgradeneeded=()=>{request.result.createObjectStore('state');request.result.createObjectStore('images');};request.onerror=()=>reject(request.error);request.onblocked=()=>reject(new Error('保存領域が別のタブで使用中です'));request.onsuccess=()=>{const db=request.result;db.onversionchange=()=>{db.close();connection=null;};resolve(db);};});return connection;}
     const result=request=>new Promise((resolve,reject)=>{request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});
     async function pack(snapshot){
       const images=new Map(),memo=new Map();
@@ -13,7 +13,7 @@
       return {data:await walk(snapshot),images};
     }
     async function hydrate(data,images){
-      const memo=new Map();function url(token){if(memo.has(token))return memo.get(token);const entry=images.get(token.slice(13));if(!entry)throw Error('�ۑ����ꂽ�摜��������܂���B�o�b�N�A�b�v�ŕ������Ă�������');let binary='';const bytes=new Uint8Array(entry.bytes);for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));const base=root.btoa(binary),text=`data:${entry.mime};base64,${entry.tail?base.slice(0,-4)+entry.tail:base}`;memo.set(token,text);return text;}
+      const memo=new Map();function url(token){if(memo.has(token))return memo.get(token);const entry=images.get(token.slice(13));if(!entry)throw Error('保存された画像が見つかりません。バックアップで復旧してください');let binary='';const bytes=new Uint8Array(entry.bytes);for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));const base=root.btoa(binary),text=`data:${entry.mime};base64,${entry.tail?base.slice(0,-4)+entry.tail:base}`;memo.set(token,text);return text;}
       function walk(value){if(typeof value==='string')return value.replace(referencePattern,url).replaceAll('~1','aina-asset://').replaceAll('~0','~');if(Array.isArray(value))return value.map(walk);if(value&&typeof value==='object')return Object.fromEntries(Object.entries(value).map(([k,v])=>[k,walk(v)]));return value;}return walk(data);
     }
     function save(snapshot){
@@ -22,11 +22,11 @@
         const packed=await pack(copy),db=await open();
         await new Promise((resolve,reject)=>{
           const tx=db.transaction(['state','images'],'readwrite');let failure,next;
-          tx.oncomplete=()=>{revision=next;resolve();};tx.onabort=()=>reject(failure||tx.error||new Error('�ۑ����������f����܂���'));tx.onerror=()=>{};
+          tx.oncomplete=()=>{revision=next;resolve();};tx.onabort=()=>reject(failure||tx.error||new Error('保存処理が中断されました'));tx.onerror=()=>{};
           const current=tx.objectStore('state').get('main');
           current.onsuccess=()=>{try{
             const storedRevision=current.result?.revision||0;
-            if(storedRevision!==(revision||0)){failure=new Error('�ʂ̃^�u�ō�i���X�V����܂����B�o�b�N�A�b�v��ޔ����čēǂݍ��݂��Ă�������');failure.name='ConflictError';tx.abort();return;}
+            if(storedRevision!==(revision||0)){failure=new Error('別のタブで作品が更新されました。バックアップを退避して再読み込みしてください');failure.name='ConflictError';tx.abort();return;}
             next=storedRevision+1;const store=tx.objectStore('images');
             for(const [id,image] of packed.images)store.put(image,id);
             tx.objectStore('state').put({storageVersion:1,revision:next,data:packed.data,savedAt:new Date().toISOString()},'main');
@@ -38,8 +38,8 @@
     }
     async function load(){
       const db=await open(),tx=db.transaction(['state','images'],'readonly');const stateP=result(tx.objectStore('state').get('main')),keysP=result(tx.objectStore('images').getAllKeys()),imagesP=result(tx.objectStore('images').getAll());const [state,keys,values]=await Promise.all([stateP,keysP,imagesP]);
-      revision=state?.revision||0;if(state){if(state.storageVersion!==1||!state.data?.projects?.length)throw Error('�ۑ��f�[�^�̌`�����m�F�ł��܂���');return hydrate(state.data,new Map(keys.map((key,i)=>[key,values[i]])));}
-      const raw=legacy?.getItem('aina-workspace-v3')||legacy?.getItem('aina-workspace-v2');if(!raw)return null;const old=JSON.parse(raw);if(!Array.isArray(old?.projects)||!old.projects.length)throw Error('���ۑ��f�[�^�̌`�����m�F�ł��܂���');try{await save(old);}catch(error){error.recoverableLegacy=true;throw error;}return old;
+      revision=state?.revision||0;if(state){if(state.storageVersion!==1||!state.data?.projects?.length)throw Error('保存データの形式を確認できません');return hydrate(state.data,new Map(keys.map((key,i)=>[key,values[i]])));}
+      const raw=legacy?.getItem('aina-workspace-v3')||legacy?.getItem('aina-workspace-v2');if(!raw)return null;const old=JSON.parse(raw);if(!Array.isArray(old?.projects)||!old.projects.length)throw Error('旧保存データの形式を確認できません');try{await save(old);}catch(error){error.recoverableLegacy=true;throw error;}return old;
     }
     return {load,save,flush:()=>queue,async close(){await queue.catch(()=>{});if(connection)(await connection).close();connection=null;}};
   }
@@ -48,4 +48,3 @@
   // intentionally avoids constructing its default RHYTHM-named instance.
   const api={create};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.AinaStorage=api;
 })(globalThis);
-
