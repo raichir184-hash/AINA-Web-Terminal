@@ -4,17 +4,17 @@
   const library = document.querySelector('#library');
   if (!library) return;
   const navItems = [
-    ['home', 'HOME', 'LOBBY', '⌂'],
-    ['tenders', 'TENDER LIBRARY', 'PUBLIC / TECH A·B·C', '▦'],
-    ['dna', 'CHARACTER ARCHIVE', 'PRIVATE / DNA', '◈'],
-    ['images', 'IMAGE LIBRARY', 'PRIVATE / ASSETS', '▧'],
-    ['world', 'WORLD ARCHIVE', 'PRIVATE / LORE', '◎'],
-    ['organization', 'ORGANIZATIONS', 'PRIVATE / TEAMS', '⌘'],
-    ['groups', 'CHARACTER GROUPS', 'PRIVATE / PARTY', '◫'],
-    ['relations', 'RELATIONSHIPS', 'PRIVATE / LINKS', '⌁'],
-    ['memory', 'CREATIVE MEMORY', 'PRIVATE / NOTES', '▤'],
-    ['link', 'AI LINK', 'EXPORT / IMPORT', '↗'],
-    ['backup', 'BACKUP VAULT', 'LOCAL / JSON', '▣']
+    ['home', 'ホーム', 'ロビー', '⌂'],
+    ['tenders', 'テンダーライブラリ', '公開・TECH A / B / C', '▦'],
+    ['dna', 'キャラクター図鑑', '設定・三面図', '◈'],
+    ['images', '画像ライブラリ', '個人資料', '▧'],
+    ['world', '世界観アーカイブ', '作品設定', '◎'],
+    ['organization', '組織', 'チーム・所属', '⌘'],
+    ['groups', 'キャラグループ', '編成・チーム', '◫'],
+    ['relations', '関係性', '人物リンク', '⌁'],
+    ['memory', '制作メモリ', 'ルール・メモ', '▤'],
+    ['link', 'AI連携', '出力・取り込み', '↗'],
+    ['backup', 'バックアップ', 'JSON保存・復元', '▣']
   ];
   let initialized = false;
   try {
@@ -41,11 +41,11 @@
 
     const nav = document.createElement('nav');
     nav.className = 'terminal-sidebar';
-    nav.setAttribute('aria-label', 'AINA TERMINAL pages');
-    nav.innerHTML = `<div class="sidebar-brand"><span class="sigil">A</span><div class="sidebar-brand-copy"><b>TERMINAL</b><small>EGANIS / NODE 01</small></div><button id="sidebar-toggle" class="sidebar-collapse" type="button" aria-label="サイドメニューを折りたたむ" aria-pressed="false">‹</button></div>
-      <div class="sidebar-label">COMMAND MENU</div>
+    nav.setAttribute('aria-label', 'AINA TERMINAL ページメニュー');
+    nav.innerHTML = `<div class="sidebar-brand"><span class="sigil">A</span><div class="sidebar-brand-copy"><b>ターミナル</b><small>EGANIS / NODE 01</small></div><button id="sidebar-toggle" class="sidebar-collapse" type="button" aria-label="サイドメニューを折りたたむ" aria-pressed="false">‹</button></div>
+      <div class="sidebar-label">ページメニュー</div>
       ${navItems.map(([id, title, sub, icon]) => `<button type="button" class="side-command" data-command="${id}" ${id === 'home' ? 'aria-current="page"' : ''}><span class="side-icon" aria-hidden="true">${icon}</span><span class="side-copy"><b>${title}</b><small>${sub}</small></span><span class="side-arrow" aria-hidden="true">›</span></button>`).join('')}
-      <a class="side-discord" href="https://discord.gg/Bzdb4DJvk" target="_blank" rel="noopener"><span aria-hidden="true">◉</span><span>DISCORD<small>COMMUNITY LINK</small></span>↗</a>`;
+      <a class="side-discord" href="https://discord.gg/Bzdb4DJvk" target="_blank" rel="noopener"><span aria-hidden="true">◉</span><span>ディスコード<small>コミュニティ</small></span>↗</a>`;
     top.insertAdjacentElement('afterend', nav);
     const wipe = document.createElement('div');
     wipe.className = 'transition-wipe';
